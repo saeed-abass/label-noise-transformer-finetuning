@@ -4,7 +4,7 @@
 
 I fine-tune DistilBERT (66M parameters) on a 6-class emotion dataset, corrupt 0–40% of the training labels, and compare four ways of handling the noise: **no fix**, **label smoothing**, **loss-based filtering**, and **Confident Learning** (per-class confidence thresholds on cross-validated probabilities). Every setting is run with 3 seeds and compared *paired by seed*, and every result is broken down per class.
 
-> **Scope.** DistilBERT is a small encoder, not a large generative LLM. The question studied here — what happens when a pretrained model is fine-tuned on noisy labels, and how to detect and handle them — is the same one that arises with noisy preference labels when training LLM reward models. Testing the findings at that scale is listed under future work.
+> **Scope.** DistilBERT is a small encoder, not a large generative LLM. The question studied here, what happens when a pretrained model is fine-tuned on noisy labels, and how to detect and handle them, is the same one that arises with noisy preference labels when training LLM reward models. Testing the findings at that scale is listed under future work.
 
 ![Main results](results/figures/main_results.png)
 
