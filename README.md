@@ -104,11 +104,11 @@ Every notebook runs on a free Colab T4 (06 needs only a CPU). Put the repo in Go
 
 | Notebook | What it does | GPU time |
 |---|---|---|
-| [`01_data_noise_baseline.ipynb`](01_data_noise_baseline.ipynb) | Data, noise injection, first runs, memorisation probe | ~6 min |
-| [`02_baseline_sweep.ipynb`](02_baseline_sweep.ipynb) | Writes `common.py`; no fix, 5 noise levels × 3 seeds; per-class and confusion analysis | ~36 min |
-| [`03_label_smoothing.ipynb`](03_label_smoothing.ipynb) | ε tuning on noisy validation; sweep; paired comparison | ~47 min |
-| [`04_loss_filtering.ipynb`](04_loss_filtering.ipynb) | Inside the filter; sweep; per-class removal cost | ~38 min |
-| [`05_confident_learning.ipynb`](05_confident_learning.ipynb) | Cross-validation, per-class thresholds; sweep; flags on clean data | ~80 min |
+| [`01_data_noise_baseline.ipynb`](01_data_noise_baseline.ipynb) | Data, noise injection, first runs, memorisation probe 
+| [`02_baseline_sweep.ipynb`](02_baseline_sweep.ipynb) | no fix, 5 noise levels × 3 seeds; per-class and confusion analysis 
+| [`03_label_smoothing.ipynb`](03_label_smoothing.ipynb) | ε tuning on noisy validation; sweep; paired comparison 
+| [`04_loss_filtering.ipynb`](04_loss_filtering.ipynb) | Inside the filter; sweep; per-class removal cost 
+| [`05_confident_learning.ipynb`](05_confident_learning.ipynb) | Cross-validation, per-class thresholds; sweep; flags on clean data 
 | [`06_analysis.ipynb`](06_analysis.ipynb) | All tables and figures | none (CPU only) |
 
 
