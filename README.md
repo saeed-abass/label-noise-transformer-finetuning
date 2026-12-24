@@ -1,4 +1,4 @@
-# Label Noise in LLM Fine-Tuning
+# Label Noise in Transformer Fine-Tuning
 
 **A controlled study of how corrupted labels hurt fine-tuning, and which fixes actually help, class by class.**
 
@@ -10,12 +10,12 @@ I fine-tune DistilBERT (66M parameters) on a 6-class emotion dataset, corrupt 0�
 
 ## Key findings
 
-1. **Confident Learning is the best method at every noise level from 10% to 40%.** At 40% noise it improves macro F1 by **+0.034** over no fix (all 3 seeds better, paired p = 0.05), scoring about what no fix scores at 30% noise. It is also the most stable across seeds (±0.009 vs ±0.020).
+1. **Confident Learning has the highest mean macro F1 at every noise level, but it is only clearly better than no fix at 30–40% noise.** There it is ahead on all 3 seeds (+0.015 at 30%, paired p = 0.08; **+0.034** at 40%, p = 0.05); at 0–20% the differences are within seed-to-seed variation. At 40% noise it scores about what no fix scores at 30%, and it is the most stable method across seeds (±0.009 vs ±0.020).
 2. **Keeping hard, genuine examples matters more than removing every wrong label.** Confident Learning leaves *more* noise in the training data than loss filtering (1.3–5.5% vs 0.3–2.2% wrong labels) and still wins on macro F1, because it throws away far fewer genuine examples of the rare and ambiguous classes.
 3. **"Uniform" noise is not uniform per class.** Symmetric noise spreads wrong labels evenly, so a rare class receives as many wrong labels as a common one. At 30% noise only ~32% of the labels saying *surprise* (3.6% of the data) are correct, versus ~86% for *joy*. The no-fix model then **over-predicts the rare class**: surprise precision falls from 0.84 to 0.63 at 40% noise while recall stays flat.
 4. **Loss filtering trades over-prediction for under-prediction.** It detects wrong labels almost perfectly (AUROC 0.993), but removes ~20% of genuine *surprise* examples **even with no added noise**: rare classes are learnt more slowly, so one early cut-off mistakes their real examples for noise. Accuracy improves (+0.023 at 40%), but macro F1 does not improve reliably.
 5. **Label smoothing helps a little, only at heavy noise, and cannot be tuned on noisy data.** +0.010 macro F1 at 40% (3/3 seeds, p = 0.01), a small cost on clean data, and a noisy validation set that cannot distinguish ε = 0.05 … 0.3.
-6. **Pretrained models are robust to symmetric noise up to a point.** No fix loses only ~2 accuracy points between 0% and 30% noise, because the model learns the real pattern before memorising the noise (after 1 epoch it predicts the *true* label for 90% of corrupted examples; by epoch 4 it has memorised 12% of them). Beyond 30%, performance drops faster and runs become unstable.
+6. **Pretrained models are robust to symmetric noise up to a point.** No fix loses only ~2 accuracy points between 0% and 30% noise, because the model learns the real pattern before memorising the noise (at 30% noise, one seed: after 1 epoch it predicts the *true* label for 90% of corrupted examples; by epoch 4 it has memorised 12% of them). Beyond 30%, performance drops faster and runs become unstable.
 
 ## Setup
 
@@ -90,7 +90,7 @@ With no added noise, Confident Learning flags ~1% of training examples per seed;
 - **Symmetric noise only.** Real annotation noise is usually class-dependent (e.g. *love* mislabelled as *joy*), which is harder to detect. Under symmetric noise, noisy-validation accuracy is a rescaled version of clean accuracy, which made tuning possible; that would not hold in general.
 - **3 seeds.** Enough to show consistency, not enough for tight confidence intervals. *Surprise* has only 66 test examples, so its per-class scores vary a lot between seeds.
 - **Simplifications.** Confident Learning uses its core rule only (not the full `cleanlab` pipeline) and 2-epoch fold models to save compute; label smoothing's ε was chosen by a stated tie-break rule; no method uses early stopping.
-- **Compute is not equal.** Relative to no fix, label smoothing costs 1.03×, loss filtering 1.06× and Confident Learning ~2.3× (5.5 min vs 2.4 min per run on a T4).
+- **Compute is not equal.** Relative to no fix, label smoothing costs 1.03×, loss filtering 1.06× and Confident Learning 2.21× (5.3 min vs 2.4 min per run on a T4). These are averages of logged run times; one Confident Learning run reused cached probabilities, so its true cost is slightly higher.
 
 ## Future work
 
@@ -104,12 +104,12 @@ Every notebook runs on a free Colab T4 (06 needs only a CPU). Put the repo in Go
 
 | Notebook | What it does | GPU time |
 |---|---|---|
-| [`01_data_noise_baseline.ipynb`](01_data_noise_baseline.ipynb) | Data, noise injection, first runs, memorisation probe | 
-| [`02_baseline_sweep.ipynb`](02_baseline_sweep.ipynb) | no fix, 5 noise levels × 3 seeds; per-class and confusion analysis | 
-| [`03_label_smoothing.ipynb`](03_label_smoothing.ipynb) | ε tuning on noisy validation; sweep; paired comparison |
+| [`01_data_noise_baseline.ipynb`](01_data_noise_baseline.ipynb) | Data, noise injection, first runs, memorisation probe | ~6 min |
+| [`02_baseline_sweep.ipynb`](02_baseline_sweep.ipynb) | Writes `common.py`; no fix, 5 noise levels × 3 seeds; per-class and confusion analysis | ~36 min |
+| [`03_label_smoothing.ipynb`](03_label_smoothing.ipynb) | ε tuning on noisy validation; sweep; paired comparison | ~47 min |
 | [`04_loss_filtering.ipynb`](04_loss_filtering.ipynb) | Inside the filter; sweep; per-class removal cost | ~38 min |
-| [`05_confident_learning.ipynb`](05_confident_learning.ipynb) | Cross-validation, per-class thresholds; sweep; flags on clean data |
-| [`06_analysis.ipynb`](06_analysis.ipynb) | All tables and figures | CPU only |
+| [`05_confident_learning.ipynb`](05_confident_learning.ipynb) | Cross-validation, per-class thresholds; sweep; flags on clean data | ~80 min |
+| [`06_analysis.ipynb`](06_analysis.ipynb) | All tables and figures | none (CPU only) |
 
 
 ## References
